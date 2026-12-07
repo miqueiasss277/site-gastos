@@ -1,0 +1,28 @@
+# Dependências e caches (o projeto não usa nenhuma, mas por precaução)
+node_modules/
+.npm/
+*.tgz
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# Logs e arquivos temporários
+*.log
+npm-debug.log*
+tmp/
+.cache/
+
+# Variáveis de ambiente e segredos (para uma futura versão com backend)
+.env
+.env.*
+
+# Backups e exportações pessoais baixados pelo app: não envie seus dados para o GitHub
+vitral-backup-*.json
+vitral-lancamentos-*.csv
+minhas-financas-*.json
