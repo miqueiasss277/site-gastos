@@ -1,0 +1,330 @@
+{
+ "total": 89.818,
+ "sentences": [
+  {
+   "scene": "intro",
+   "text": "Há cerca de 540 milhões de anos, algo extraordinário aconteceu nos oceanos da Terra.",
+   "start": 1.2,
+   "end": 7.234
+  },
+  {
+   "scene": "before",
+   "text": "Por mais de três bilhões de anos, a vida foi quase só micróbios e seres de corpo mole.",
+   "start": 8.634,
+   "end": 13.788
+  },
+  {
+   "scene": "before",
+   "text": "Eles flutuavam ou se arrastavam lentamente pelo fundo do mar.",
+   "start": 14.188,
+   "end": 17.869
+  },
+  {
+   "scene": "boom",
+   "text": "Então, em cerca de vinte milhões de anos, um piscar de olhos na escala geológica, a vida explodiu.",
+   "start": 18.969,
+   "end": 24.79
+  },
+  {
+   "scene": "boom",
+   "text": "Surgiram quase todos os grandes grupos de animais que existem até hoje.",
+   "start": 25.89,
+   "end": 30.121
+  },
+  {
+   "scene": "eyes",
+   "text": "Uma das grandes novidades foram os olhos.",
+   "start": 30.971,
+   "end": 33.552
+  },
+  {
+   "scene": "eyes",
+   "text": "Os trilobitas tinham olhos compostos, com centenas de lentes de mineral.",
+   "start": 33.952,
+   "end": 38.321
+  },
+  {
+   "scene": "eyes",
+   "text": "Pela primeira vez, animais podiam formar imagens do mundo ao redor.",
+   "start": 38.721,
+   "end": 42.667
+  },
+  {
+   "scene": "predator",
+   "text": "E quem enxerga, pode caçar. Surgiram os grandes predadores.",
+   "start": 43.517,
+   "end": 47.398
+  },
+  {
+   "scene": "predator",
+   "text": "O Anomalocaris era o terror dos mares, com garras espinhosas e uma boca redonda cheia de placas.",
+   "start": 47.798,
+   "end": 53.47
+  },
+  {
+   "scene": "armor",
+   "text": "Para sobreviver, as presas se armaram: cascos, conchas, carapaças e espinhos.",
+   "start": 54.32,
+   "end": 58.836
+  },
+  {
+   "scene": "armor",
+   "text": "O trilobita podia até se enrolar como uma bolinha blindada.",
+   "start": 59.236,
+   "end": 62.814
+  },
+  {
+   "scene": "race",
+   "text": "Começava uma corrida armamentista entre predadores e presas, que acelerou a evolução.",
+   "start": 63.664,
+   "end": 68.658
+  },
+  {
+   "scene": "causes",
+   "text": "Mais oxigênio, mares rasos e quentes e novos genes provavelmente ajudaram a acender essa explosão.",
+   "start": 69.508,
+   "end": 75.634
+  },
+  {
+   "scene": "pikaia",
+   "text": "Até nossos parentes distantes estavam lá: a Pikaia, um dos primeiros cordados, o grupo dos vertebrados.",
+   "start": 76.484,
+   "end": 82.79
+  },
+  {
+   "scene": "outro",
+   "text": "A explosão cambriana desenhou o mundo animal que conhecemos até hoje.",
+   "start": 83.64,
+   "end": 87.618
+  }
+ ],
+ "captions": [
+  {
+   "text": "Há cerca de 540 milhões de anos,",
+   "start": 1.2,
+   "end": 3.526
+  },
+  {
+   "text": "algo extraordinário aconteceu nos oceanos da Terra.",
+   "start": 3.526,
+   "end": 7.234
+  },
+  {
+   "text": "Por mais de três bilhões de anos, a vida foi",
+   "start": 8.634,
+   "end": 11.302
+  },
+  {
+   "text": "quase só micróbios e seres de corpo mole.",
+   "start": 11.302,
+   "end": 13.788
+  },
+  {
+   "text": "Eles flutuavam ou se arrastavam",
+   "start": 14.188,
+   "end": 16.09
+  },
+  {
+   "text": "lentamente pelo fundo do mar.",
+   "start": 16.09,
+   "end": 17.869
+  },
+  {
+   "text": "Então, em cerca de vinte milhões de anos,",
+   "start": 18.969,
+   "end": 21.455
+  },
+  {
+   "text": "um piscar de olhos na escala",
+   "start": 21.455,
+   "end": 23.153
+  },
+  {
+   "text": "geológica, a vida explodiu.",
+   "start": 23.153,
+   "end": 24.79
+  },
+  {
+   "text": "Surgiram quase todos os grandes grupos",
+   "start": 25.89,
+   "end": 28.187
+  },
+  {
+   "text": "de animais que existem até hoje.",
+   "start": 28.187,
+   "end": 30.121
+  },
+  {
+   "text": "Uma das grandes novidades foram os olhos.",
+   "start": 30.971,
+   "end": 33.552
+  },
+  {
+   "text": "Os trilobitas tinham olhos compostos,",
+   "start": 33.952,
+   "end": 36.229
+  },
+  {
+   "text": "com centenas de lentes de mineral.",
+   "start": 36.229,
+   "end": 38.321
+  },
+  {
+   "text": "Pela primeira vez, animais podiam",
+   "start": 38.721,
+   "end": 40.694
+  },
+  {
+   "text": "formar imagens do mundo ao redor.",
+   "start": 40.694,
+   "end": 42.667
+  },
+  {
+   "text": "E quem enxerga, pode caçar.",
+   "start": 43.517,
+   "end": 45.324
+  },
+  {
+   "text": "Surgiram os grandes predadores.",
+   "start": 45.324,
+   "end": 47.398
+  },
+  {
+   "text": "O Anomalocaris era o terror dos mares,",
+   "start": 47.798,
+   "end": 50.091
+  },
+  {
+   "text": "com garras espinhosas e uma",
+   "start": 50.091,
+   "end": 51.72
+  },
+  {
+   "text": "boca redonda cheia de placas.",
+   "start": 51.72,
+   "end": 53.47
+  },
+  {
+   "text": "Para sobreviver, as presas se armaram:",
+   "start": 54.32,
+   "end": 56.578
+  },
+  {
+   "text": "cascos, conchas, carapaças e espinhos.",
+   "start": 56.578,
+   "end": 58.836
+  },
+  {
+   "text": "O trilobita podia até se enrolar",
+   "start": 59.236,
+   "end": 61.21
+  },
+  {
+   "text": "como uma bolinha blindada.",
+   "start": 61.21,
+   "end": 62.814
+  },
+  {
+   "text": "Começava uma corrida armamentista entre",
+   "start": 63.664,
+   "end": 65.983
+  },
+  {
+   "text": "predadores e presas, que acelerou a evolução.",
+   "start": 65.983,
+   "end": 68.658
+  },
+  {
+   "text": "Mais oxigênio, mares rasos e",
+   "start": 69.508,
+   "end": 71.295
+  },
+  {
+   "text": "quentes e novos genes provavelmente",
+   "start": 71.295,
+   "end": 73.528
+  },
+  {
+   "text": "ajudaram a acender essa explosão.",
+   "start": 73.528,
+   "end": 75.634
+  },
+  {
+   "text": "Até nossos parentes distantes estavam lá:",
+   "start": 76.484,
+   "end": 79.044
+  },
+  {
+   "text": "a Pikaia, um dos primeiros cordados,",
+   "start": 79.044,
+   "end": 81.292
+  },
+  {
+   "text": "o grupo dos vertebrados.",
+   "start": 81.292,
+   "end": 82.79
+  },
+  {
+   "text": "A explosão cambriana desenhou o",
+   "start": 83.64,
+   "end": 85.453
+  },
+  {
+   "text": "mundo animal que conhecemos até hoje.",
+   "start": 85.453,
+   "end": 87.618
+  }
+ ],
+ "scenes": [
+  {
+   "name": "intro",
+   "start": 0,
+   "end": 8.184
+  },
+  {
+   "name": "before",
+   "start": 8.184,
+   "end": 18.519
+  },
+  {
+   "name": "boom",
+   "start": 18.519,
+   "end": 30.521
+  },
+  {
+   "name": "eyes",
+   "start": 30.521,
+   "end": 43.067
+  },
+  {
+   "name": "predator",
+   "start": 43.067,
+   "end": 53.87
+  },
+  {
+   "name": "armor",
+   "start": 53.87,
+   "end": 63.214
+  },
+  {
+   "name": "race",
+   "start": 63.214,
+   "end": 69.058
+  },
+  {
+   "name": "causes",
+   "start": 69.058,
+   "end": 76.034
+  },
+  {
+   "name": "pikaia",
+   "start": 76.034,
+   "end": 83.19
+  },
+  {
+   "name": "outro",
+   "start": 83.19,
+   "end": 89.818
+  }
+ ]
+}
