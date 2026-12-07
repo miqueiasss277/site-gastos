@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Vitral · gráficos (SVG próprio, sem bibliotecas externas)
+   Marcas finas, grade discreta, dica (tooltip) ao passar o mouse ou focar
+   e uma tabela equivalente para leitores de tela.
+   ========================================================================== */
+
+.chart { position: relative; width: 100%; min-width: 0; }
+.chart svg { width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--font); font-size: 12px; fill: var(--text-3); font-variant-numeric: tabular-nums; }
+.chart .grid-line { stroke: var(--chart-grid); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .axis-line { stroke: var(--chart-axis); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .zero-line { stroke: var(--chart-axis); stroke-width: 1.5; }
+.chart .hit { fill: transparent; cursor: crosshair; }
+.chart .hit:focus { outline: none; }
+.chart .hit:focus-visible { fill: var(--hover); }
+.chart .band-hover { fill: var(--hover); opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+.chart .band-hover.on { opacity: 1; }
+.chart .bar { transition: opacity 0.15s; }
+.chart.dim .bar:not(.on) { opacity: 0.45; }
+.chart .line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chart .line.projected { stroke-dasharray: 5 5; }
+.chart .area { opacity: 0.12; }
+.chart .crosshair { stroke: var(--text-3); stroke-width: 1; opacity: 0; pointer-events: none; }
+.chart .crosshair.on { opacity: 0.6; }
+.chart .dot { stroke: var(--glass-2); stroke-width: 2; }
+.chart .end-label { font-weight: 700; fill: var(--text); font-size: 12.5px; }
+.chart .today-label { font-weight: 600; fill: var(--text-2); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin-bottom: 10px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; background: var(--c); flex: none; }
+.legend-line { width: 18px; height: 0; border-top: 2px solid var(--c); flex: none; }
+.legend-line.dashed { border-top-style: dashed; }
+
+.tooltip {
+  position: fixed;
+  z-index: 300;
+  pointer-events: none;
+  min-width: 150px;
+  max-width: 260px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #0b1220 92%, transparent);
+  color: #f8fafc;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 12px 30px -10px rgba(2, 6, 23, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.tooltip .tt-title { font-size: 12px; color: rgba(248, 250, 252, 0.72); margin-bottom: 6px; font-weight: 600; }
+.tooltip .tt-row { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 4px 8px; }
+.tooltip .tt-row + .tt-row { margin-top: 3px; }
+.tooltip .tt-key { width: 14px; height: 0; border-top: 2px solid var(--c); }
+.tooltip .tt-key.dashed { border-top-style: dashed; }
+.tooltip .tt-value { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; grid-column: 3; }
+.tooltip .tt-name { color: rgba(248, 250, 252, 0.8); }
+.tooltip .tt-note { margin-top: 6px; color: rgba(248, 250, 252, 0.72); font-size: 12px; }
+
+/* Barras horizontais ordenadas (gastos por categoria) */
+.rank { display: grid; gap: 4px; }
+.rank-row {
+  display: grid;
+  grid-template-columns: 30px minmax(90px, 0.9fr) minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  color: inherit;
+}
+.rank-row:hover, .rank-row:focus-visible { background: var(--hover); }
+.rank-name { font-size: 13.5px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-track { position: relative; height: 12px; }
+.rank-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--accent-chart); min-width: 2px; }
+.rank-limit { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--text); opacity: 0.5; }
+.rank-value { font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.rank-value small { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-3); }
+@media (max-width: 480px) {
+  .rank-row { grid-template-columns: 30px minmax(0, 1fr) auto; }
+  .rank-track { grid-column: 2 / -1; grid-row: 2; }
+}
+
+.chart-toggle { display: inline-flex; gap: 4px; }
+.chart-table { margin-top: 4px; }
+.chart-empty { display: grid; place-items: center; min-height: 220px; color: var(--text-3); text-align: center; font-size: 14px; }
