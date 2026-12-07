@@ -2,7 +2,7 @@
  * Estado da aplicação e persistência.
  *
  * Os dados ficam no localStorage do navegador (chave "vitral:dados:v1"), com
- * uma cópia de segurança diária ("vitral:dados:v1:backup"). A gravação passa
+ * uma cópia de segurança a cada 12 horas ("vitral:dados:v1:backup"). A gravação passa
  * por um "adaptador": para usar um banco de dados com login, basta trocar
  * LocalAdapter por um adaptador que chame a sua API (ver docs/ARQUITETURA.md).
  *
@@ -186,6 +186,12 @@
     if (q && D.isISO(q)) {
       sb = { date: q, data: sb && sb.data ? sb.data : null };
       try { sessionStorage.setItem(KEYS.sandbox, JSON.stringify(sb)); } catch (e) { /* ok */ }
+      // Tira o parâmetro da barra de endereço: o modo de teste já ficou guardado nesta aba.
+      try {
+        const url = new URL(location.href);
+        url.searchParams.delete('hoje');
+        history.replaceState(null, '', url.href);
+      } catch (e) { /* ok */ }
     }
     return sb && D.isISO(sb.date) ? sb : null;
   }

@@ -80,6 +80,22 @@
 
   function isHex(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v); }
 
+  /**
+   * Tom dos brilhos do fundo (aurora). No tema claro o brilho nunca fica escuro
+   * demais e no escuro nunca fica claro demais, para que textos sobre o fundo e
+   * sobre o vidro mantenham contraste de 4,5:1 com qualquer cor escolhida.
+   */
+  function blobTone(hex, light) {
+    const ok = light ? (c) => luminance(c) >= 0.35 : (c) => luminance(c) <= 0.08;
+    if (ok(hex)) return hex;
+    const target = light ? '#ffffff' : '#000000';
+    for (let i = 1; i <= 40; i++) {
+      const c = mix(hex, target, i / 40);
+      if (ok(c)) return c;
+    }
+    return target;
+  }
+
   /** Variações da cor de destaque para um tema (claro/escuro). */
   function deriveAccent(input, theme) {
     const hex = isHex(input) ? input.toLowerCase() : '#2563eb';
@@ -107,9 +123,9 @@
       '--accent-chart': ensureContrast(hex, surface, 3.1, light ? 'darker' : 'lighter'),
       '--accent-soft': rgba(hex, light ? 0.13 : 0.2),
       '--accent-ring': rgba(hex, 0.4),
-      '--blob1': rgba(hex, light ? 0.34 : 0.3),
-      '--blob2': rgba(rotate(hex, 48), light ? 0.24 : 0.22),
-      '--blob3': rgba(rotate(hex, -52), light ? 0.22 : 0.2),
+      '--blob1': rgba(blobTone(hex, light), 0.3),
+      '--blob2': rgba(blobTone(rotate(hex, 48), light), light ? 0.2 : 0.22),
+      '--blob3': rgba(blobTone(rotate(hex, -52), light), 0.2),
     };
   }
 
@@ -118,5 +134,5 @@
     return contrast(bg, '#ffffff') >= 3 ? '#ffffff' : '#0b1220';
   }
 
-  V.color = { hexToRgb, rgbToHex, luminance, contrast, mix, rgba, rotate, ensureContrast, deriveAccent, inkOn, isHex };
+  V.color = { hexToRgb, rgbToHex, luminance, contrast, mix, rgba, rotate, ensureContrast, blobTone, deriveAccent, inkOn, isHex };
 })(globalThis.Vitral = globalThis.Vitral || {});

@@ -101,8 +101,8 @@
     }
     let invoice = '';
     if (card) {
-      const ref = V.finance.invoiceRefFor(card, tx.date);
-      invoice = 'Fatura de ' + D.monthLabel(ref) + ' · vence ' + D.formatBR(V.finance.invoiceDates(card, ref).dueDate);
+      const dates = V.finance.invoiceDates(card, V.finance.invoiceRefFor(card, tx.date));
+      invoice = 'Fatura de ' + D.monthLabel(dates.dueMonth) + ' · vence ' + D.formatBR(dates.dueDate);
     }
     return html`<div class="tx-detail">
       <dl class="kv">

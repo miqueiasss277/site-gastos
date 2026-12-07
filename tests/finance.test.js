@@ -19,9 +19,10 @@ test('fatura: compra no dia do fechamento vai para a próxima', () => {
   assert.equal(F.invoiceRefFor(card, '2026-12-02'), '2026-12');
   assert.equal(F.invoiceRefFor(card, '2026-12-03'), '2027-01');
   assert.equal(F.invoiceRefFor(card, '2026-12-25'), '2027-01');
-  assert.deepEqual(F.invoiceDates(card, '2027-01'), { ref: '2027-01', closingDate: '2027-01-03', dueDate: '2027-01-10', periodStart: '2026-12-03', periodEnd: '2027-01-02' });
+  assert.deepEqual(F.invoiceDates(card, '2027-01'), { ref: '2027-01', dueMonth: '2027-01', closingDate: '2027-01-03', dueDate: '2027-01-10', periodStart: '2026-12-03', periodEnd: '2027-01-02' });
   const late = { closingDay: 22, dueDay: 1 };
   assert.equal(F.invoiceDates(late, '2026-12').dueDate, '2027-01-01');
+  assert.equal(F.invoiceDates(late, '2026-12').dueMonth, '2027-01'); // nome da fatura = mês do vencimento
   const end = { closingDay: 31, dueDay: 8 };
   assert.equal(F.invoiceDates(end, '2027-02').closingDate, '2027-02-28');
 });

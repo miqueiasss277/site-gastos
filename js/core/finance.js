@@ -182,11 +182,16 @@
     return date < closingDate(card, mk) ? mk : D.addMonthsToKey(mk, 1);
   }
 
+  /**
+   * Datas de uma fatura. `ref` é o mês de fechamento (chave interna); `dueMonth` é o mês de
+   * vencimento, que é o nome usado pelos bancos ("fatura de janeiro" = vence em janeiro).
+   */
   function invoiceDates(card, ref) {
     const close = closingDate(card, ref);
     const dueMonth = card.dueDay > card.closingDay ? ref : D.addMonthsToKey(ref, 1);
     return {
       ref,
+      dueMonth,
       closingDate: close,
       dueDate: D.clampDay(dueMonth, card.dueDay),
       periodStart: closingDate(card, D.addMonthsToKey(ref, -1)),

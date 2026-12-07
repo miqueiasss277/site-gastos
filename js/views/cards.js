@@ -70,7 +70,7 @@
       <h2 class="sr-only" id="card-${card.id}">${card.name}</h2>
       ${sum.pending.map((p) => html`<div class="callout ${p.status === 'vencida' ? 'critical' : 'warning'}" style="margin-bottom:14px">
         ${icon(p.status === 'vencida' ? 'alert-circle' : 'alert')}
-        <div class="callout-body"><span><b>Fatura de ${D.monthLabel(p.ref)} ${p.status === 'vencida' ? 'vencida' : 'fechada'}</b> · ${M.format(p.remaining)} · ${p.status === 'vencida' ? 'venceu' : 'vence'} em ${D.formatBR(p.dueDate)}</span></div>
+        <div class="callout-body"><span><b>Fatura de ${D.monthLabel(p.dueMonth)} ${p.status === 'vencida' ? 'vencida' : 'fechada'}</b> · ${M.format(p.remaining)} · ${p.status === 'vencida' ? 'venceu' : 'vence'} em ${D.formatBR(p.dueDate)}</span></div>
         <button type="button" class="btn btn-sm btn-primary" data-card-act="pay" data-card="${card.id}" data-ref="${p.ref}">Pagar</button>
       </div>`)}
       <div class="grid">
@@ -83,8 +83,8 @@
             ${level !== 'ok' ? html`<div style="margin-top:8px">${UI.status(level, level === 'critical' ? 'Limite esgotado' : 'Acima de ' + threshold + '% do limite')}</div>` : ''}
           </div>
           <dl class="kv">
-            <dt>Fatura atual (${D.monthName(sum.current.ref)})</dt><dd>${M.format(sum.current.total)}</dd>
-            <dt>Próxima fatura (${D.monthName(sum.next.ref)})</dt><dd>${M.format(sum.next.total)}</dd>
+            <dt>Fatura atual (${D.monthName(sum.current.dueMonth)})</dt><dd>${M.format(sum.current.total)}</dd>
+            <dt>Próxima fatura (${D.monthName(sum.next.dueMonth)})</dt><dd>${M.format(sum.next.total)}</dd>
             <dt>Melhor dia de compra</dt><dd>dia ${card.closingDay}</dd>
             ${groups.length ? html`<dt>Parcelas a vencer</dt><dd>${M.format(future)} em ${groups.length} ${groups.length === 1 ? 'compra' : 'compras'}</dd>` : ''}
             <dt>Paga com</dt><dd>${acc ? acc.name : '—'}</dd>
@@ -99,7 +99,7 @@
           <div class="row-between" style="margin-bottom:10px">
             <div class="month-nav glass" role="group" aria-label="Fatura exibida de ${card.name}">
               <button type="button" class="btn btn-ghost btn-icon btn-sm" data-card-act="ref" data-card="${card.id}" data-ref="${D.addMonthsToKey(ref, -1)}" aria-label="Fatura anterior">${icon('chevron-left')}</button>
-              <span class="label" aria-live="polite">Fatura de ${D.monthName(ref)}/${ref.slice(2, 4)}</span>
+              <span class="label" aria-live="polite">Fatura de ${D.monthName(inv.dueMonth)}/${inv.dueMonth.slice(2, 4)}</span>
               <button type="button" class="btn btn-ghost btn-icon btn-sm" data-card-act="ref" data-card="${card.id}" data-ref="${D.addMonthsToKey(ref, 1)}" aria-label="Próxima fatura">${icon('chevron-right')}</button>
               ${!isCurrent ? html`<button type="button" class="btn btn-sm" data-card-act="ref" data-card="${card.id}" data-ref="${sum.current.ref}">Atual</button>` : ''}
             </div>
@@ -181,7 +181,7 @@
       size: 'narrow',
       body: html`<form class="form" id="pay-form" novalidate>
         <dl class="kv">
-          <dt>Fatura</dt><dd>${D.capitalize(D.monthLabel(ref))}</dd>
+          <dt>Fatura</dt><dd>${D.capitalize(D.monthLabel(inv.dueMonth))}</dd>
           <dt>Vencimento</dt><dd>${D.formatBR(inv.dueDate)}</dd>
           <dt>Total</dt><dd>${M.format(inv.total)}</dd>
           ${inv.paid ? html`<dt>Já pago</dt><dd>${M.format(inv.paid)}</dd>` : ''}
@@ -216,7 +216,7 @@
             c.payments[ref] = { amount: (prev ? prev.amount : 0) + amount, date, accountId: el.accountId.value, at: new Date().toISOString() };
           }, { undo: 'Pagamento de fatura' });
           close();
-          toast(amount === inv.remaining ? 'Fatura de ' + D.monthName(ref) + ' paga' : 'Pagamento parcial registrado', { action: undo() });
+          toast(amount === inv.remaining ? 'Fatura de ' + D.monthName(inv.dueMonth) + ' paga' : 'Pagamento parcial registrado', { action: undo() });
         });
       },
     });
@@ -225,7 +225,7 @@
   async function unpay(card, ref) {
     const p = card.payments[ref];
     if (!p) return;
-    const ok = await confirmDialog({ title: 'Desfazer pagamento?', message: 'O pagamento de ' + M.format(p.amount) + ' da fatura de ' + D.monthLabel(ref) + ' será removido e o valor volta para o saldo da conta.', confirmLabel: 'Desfazer pagamento', danger: true });
+    const ok = await confirmDialog({ title: 'Desfazer pagamento?', message: 'O pagamento de ' + M.format(p.amount) + ' da fatura de ' + D.monthLabel(F.invoiceDates(card, ref).dueMonth) + ' será removido e o valor volta para o saldo da conta.', confirmLabel: 'Desfazer pagamento', danger: true });
     if (!ok) return;
     store().commit((s) => { const c = s.cards.find((x) => x.id === card.id); if (c) delete c.payments[ref]; }, { undo: 'Pagamento removido' });
     toast('Pagamento removido', { action: undo() });

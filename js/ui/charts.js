@@ -125,7 +125,8 @@
         const top = y(v);
         return html`<path class="bar" d="${roundedTop(x0 + k * (barW + gap), top, barW, pad.t + plotH - top, 4)}" style="fill:${raw(s.color)}"></path>`;
       });
-      const label = i % every === 0 || i === n - 1 ? html`<text x="${pad.l + i * band + band / 2}" y="${H - 8}" text-anchor="middle">${d.label}</text>` : '';
+      // Rótulos contados a partir do fim: o mês mais recente sempre aparece e o espaçamento fica regular.
+      const label = (n - 1 - i) % every === 0 ? html`<text x="${pad.l + i * band + band / 2}" y="${H - 8}" text-anchor="middle">${d.label}</text>` : '';
       const aria = d.fullLabel + ': ' + series.map((s) => s.label + ' ' + M.format(d[s.key])).join(', ');
       return html`<g>
         <rect class="band-hover" x="${pad.l + i * band + 1}" y="${pad.t}" width="${band - 2}" height="${plotH}" rx="8" data-band="${i}"></rect>

@@ -44,8 +44,11 @@
     }));
     const totals = F.totalsOf(txs);
     const rate = totals.income > 0 ? (totals.net / totals.income) * 100 : 0;
-    const avgExpense = Math.round(totals.expense / r.count);
-    const avgIncome = Math.round(totals.income / r.count);
+    // Médias consideram só os meses a partir do primeiro com movimento (evita diluir com meses vazios).
+    const firstIdx = series.findIndex((s) => s.income || s.expense);
+    const months = firstIdx < 0 ? 1 : series.length - firstIdx;
+    const avgExpense = Math.round(totals.expense / months);
+    const avgIncome = Math.round(totals.income / months);
 
     const byCat = new Map(); const byMethod = new Map();
     for (const t of txs) {
@@ -62,7 +65,9 @@
       tile: html`<span class="cat-tile sm" style="--tile:var(--hover);--tile-ink:var(--text-2)">${icon(V.icons.METHOD_ICONS[m] || 'wallet')}</span>`,
     })).sort((a, b) => b.value - a.value);
     const top = txs.filter((t) => t.type === 'expense').sort((a, b) => b.amount - a.amount).slice(0, 8);
-    const best = series.filter((s) => s.income || s.expense).sort((a, b) => b.net - a.net)[0];
+    // Melhor mês: só meses fechados (o mês atual ainda está em andamento).
+    const closed = series.filter((s) => (s.income || s.expense) && s.key < cur);
+    const best = (closed.length ? closed : series.filter((s) => s.income || s.expense)).slice().sort((a, b) => b.net - a.net)[0];
 
     root.innerHTML = V.dom.render(html`
       <div class="filters-row">
@@ -78,8 +83,8 @@
             <div class="stat"><div class="lbl">Despesas</div><div class="val num">${M.format(totals.expense)}</div></div>
             <div class="stat"><div class="lbl">Economia</div><div class="val num ${totals.net < 0 ? 'neg' : ''}">${M.format(totals.net)}</div></div>
             <div class="stat"><div class="lbl">Taxa de poupança</div><div class="val num ${rate < 0 ? 'neg' : ''}">${M.formatPercent(rate, 1)}</div></div>
-            <div class="stat"><div class="lbl">Gasto médio por mês</div><div class="val num">${M.format(avgExpense)}</div></div>
-            <div class="stat"><div class="lbl">Receita média por mês</div><div class="val num">${M.format(avgIncome)}</div></div>
+            <div class="stat"><div class="lbl">Gasto médio por mês${months < r.count ? html` <span class="muted">(${months} ${months === 1 ? 'mês' : 'meses'})</span>` : ''}</div><div class="val num">${M.format(avgExpense)}</div></div>
+            <div class="stat"><div class="lbl">Receita média por mês${months < r.count ? html` <span class="muted">(${months} ${months === 1 ? 'mês' : 'meses'})</span>` : ''}</div><div class="val num">${M.format(avgIncome)}</div></div>
           </div>
           ${best ? html`<p class="help" style="margin-top:12px">${icon('trend-up', 'ico-inline')} Melhor mês ${r.label}: <b>${best.fullLabel}</b>, com ${M.format(best.net)} de saldo.</p>` : ''}
         </section>
@@ -98,7 +103,7 @@
           id: 'rp-cats', cls: 'span-7', title: 'Despesas por categoria',
           sub: 'Total ' + M.format(totals.expense) + ' ' + r.label + ' · traço = orçamento do período',
           table: html`<table class="table"><thead><tr><th>Categoria</th><th class="num">Valor</th><th class="num">%</th><th class="num">Média/mês</th></tr></thead><tbody>
-            ${catRows.map((c) => html`<tr><td>${c.label}</td><td class="num">${M.format(c.value)}</td><td class="num">${M.formatPercent(c.share, 1)}</td><td class="num">${M.format(Math.round(c.value / r.count))}</td></tr>`)}</tbody></table>`,
+            ${catRows.map((c) => html`<tr><td>${c.label}</td><td class="num">${M.format(c.value)}</td><td class="num">${M.formatPercent(c.share, 1)}</td><td class="num">${M.format(Math.round(c.value / months))}</td></tr>`)}</tbody></table>`,
         })}
 
         ${UI.chartCard({
@@ -124,7 +129,7 @@
       { key: 'expense', label: 'Saídas', color: 'var(--series-out)' },
     ], { label: 'Entradas e saídas por mês ' + r.label });
     const catEl = root.querySelector('#rp-cats');
-    if (catRows.length) V.charts.rankedBars(catEl, foldRows(catRows, 10), { onSelect: (row) => { if (row.id) ctx.go('lancamentos', { cat: row.id }); } });
+    if (catRows.length) V.charts.rankedBars(catEl, foldRows(catRows, 10), { onSelect: (row) => { if (row.id) ctx.go('lancamentos', { cat: row.id, periodo: 'tudo' }); } });
     else catEl.innerHTML = V.dom.render(UI.empty('chart', 'Sem despesas no período', ''));
     const mEl = root.querySelector('#rp-methods');
     if (methodRows.length) V.charts.rankedBars(mEl, methodRows);

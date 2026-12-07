@@ -61,8 +61,8 @@
       }
       if (!bill) return;
       if (act === 'edit') openBillForm(bill);
-      else if (act === 'pay') openPay(bill, b.dataset.month);
-      else if (act === 'unpay') unpay(bill, b.dataset.month);
+      else if (act === 'pay') openPay(bill, b.dataset.mk);
+      else if (act === 'unpay') unpay(bill, b.dataset.mk);
       else if (act === 'pause') togglePause(bill);
     });
   }
@@ -127,8 +127,8 @@
       ${UI.status(level, label)}
       <span class="row" style="gap:6px;flex-wrap:nowrap">
         ${x.status === 'paga'
-          ? html`<button type="button" class="btn btn-sm" data-bill="unpay" data-id="${b.id}" data-month="${x.month}">Desfazer</button>`
-          : html`<button type="button" class="btn btn-sm btn-primary" data-bill="pay" data-id="${b.id}" data-month="${x.month}">${icon('check')}Pagar</button>`}
+          ? html`<button type="button" class="btn btn-sm" data-bill="unpay" data-id="${b.id}" data-mk="${x.month}">Desfazer</button>`
+          : html`<button type="button" class="btn btn-sm btn-primary" data-bill="pay" data-id="${b.id}" data-mk="${x.month}">${icon('check')}Pagar</button>`}
         <button type="button" class="btn btn-sm btn-ghost btn-icon" data-bill="edit" data-id="${b.id}" aria-label="Editar ${b.name}">${icon('edit')}</button>
       </span>
     </div>`;

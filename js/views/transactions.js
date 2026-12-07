@@ -46,6 +46,7 @@
     if (params.tipo === 'despesa') f.type = 'expense';
     if (params.cartao) { f.account = 'card:' + params.cartao; showMore = true; f.period = 'tudo'; }
     if (params.mes && D.isMonth(params.mes)) f.period = 'mes';
+    if (['mes', '3m', 'ano', 'tudo'].includes(params.periodo)) f.period = params.periodo;
   }
 
   function render(root, ctx) {
@@ -53,7 +54,7 @@
     const { state } = ctx;
     root.innerHTML = V.dom.render(html`
       <section class="card glass" aria-label="Filtros" style="margin-bottom:18px">
-        <form class="stack" style="gap:12px" data-filters onsubmit="return false">
+        <form class="stack" style="gap:12px" data-filters role="search">
           <div class="row" style="gap:10px">
             <div class="field" style="flex:1 1 260px">
               <label class="sr-only" for="f-q">Buscar</label>
@@ -104,6 +105,7 @@
       <div data-results></div>`);
 
     const form = root.querySelector('[data-filters]');
+    form.addEventListener('submit', (e) => e.preventDefault());
     UI.bindMoneyInputs(form);
     const results = root.querySelector('[data-results]');
     const update = () => { limit = PAGE; renderResults(results, ctx); };
@@ -160,7 +162,7 @@
       const groups = V.util.groupBy(shown, (x) => x.date);
       body = Array.from(groups.entries()).map(([day, items]) => {
         const net = items.reduce((s, x) => s + (x.type === 'income' ? x.amount : -x.amount), 0);
-        return html`<div class="day-group"><div class="day-head"><span>${D.formatLong(day)}${day > ctx.today ? ' · agendado' : ''}</span><span class="num">${M.format(net, { sign: true })}</span></div>
+        return html`<div class="day-group"><div class="day-head"><span>${D.capitalize(D.formatLong(day))}${day > ctx.today ? ' · agendado' : ''}</span><span class="num">${M.format(net, { sign: true })}</span></div>
           ${items.map((x) => UI.txRow(x, ctx, { expanded: expanded.has(x.id), showAccount: true }))}</div>`;
       });
     } else {

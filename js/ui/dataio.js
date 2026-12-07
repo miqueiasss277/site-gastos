@@ -116,6 +116,7 @@
     }
     const c = parsed.counts;
     const current = store().state;
+    const hasData = current.transactions.length + current.recurring.length + current.bills.length + current.cards.length + current.goals.length > 0;
     openModal({
       title: 'Restaurar backup',
       size: 'narrow',
@@ -125,13 +126,16 @@
           <dt>Lançamentos</dt><dd>${c.transactions}</dd><dt>Entradas fixas</dt><dd>${c.recurring}</dd>
           <dt>Contas fixas</dt><dd>${c.bills}</dd><dt>Cartões</dt><dd>${c.cards}</dd><dt>Caixinhas</dt><dd>${c.goals}</dd>
         </dl>
-        <div class="callout warning">${icon('alert')}<div class="callout-body"><span>Restaurar <b>substitui todos os dados atuais</b> (${current.transactions.length} lançamentos). Se quiser, baixe um backup do que existe agora antes.</span></div></div>
+        ${hasData ? html`<div class="callout warning">${icon('alert')}<div class="callout-body">
+          <span>Restaurar <b>substitui todos os dados atuais</b> (${current.transactions.length} ${current.transactions.length === 1 ? 'lançamento' : 'lançamentos'}). Se quiser, baixe antes um backup do que existe agora.</span>
+          <div><button type="button" class="btn btn-sm" data-backup>${icon('download')}Baixar backup atual</button></div>
+        </div></div>` : ''}
       </div>`,
-      footer: html`<button type="button" class="btn left" data-backup>${icon('download')}Baixar backup atual</button>
-        <button type="button" class="btn" data-close>Cancelar</button>
-        <button type="button" class="btn btn-danger" data-ok>Substituir dados</button>`,
+      footer: html`<button type="button" class="btn" data-close>Cancelar</button>
+        <button type="button" class="btn ${hasData ? 'btn-danger' : 'btn-primary'}" data-ok>${hasData ? 'Substituir dados' : 'Restaurar'}</button>`,
       onMount(dlg, close) {
-        dlg.querySelector('[data-backup]').addEventListener('click', exportJSON);
+        const backupBtn = dlg.querySelector('[data-backup]');
+        if (backupBtn) backupBtn.addEventListener('click', exportJSON);
         dlg.querySelector('[data-ok]').addEventListener('click', () => {
           close();
           replaceAll(parsed.state, 'Backup restaurado: ' + c.transactions + ' lançamentos');

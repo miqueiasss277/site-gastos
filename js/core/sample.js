@@ -22,7 +22,7 @@
     state.accounts = [
       { id: 'conta-principal', name: 'Conta corrente', type: 'corrente', initialBalance: 185000, color: S.PALETTE[0], archived: false },
       { id: 'conta-poupanca', name: 'Poupança', type: 'poupanca', initialBalance: 320000, color: S.PALETTE[2], archived: false },
-      { id: 'carteira', name: 'Carteira', type: 'carteira', initialBalance: 12000, color: S.PALETTE[3], archived: false },
+      { id: 'carteira', name: 'Carteira', type: 'carteira', initialBalance: 45000, color: S.PALETTE[3], archived: false },
     ];
     state.cards = [
       { id: 'cartao-principal', name: 'Cartão Platinum', brand: 'Mastercard', last4: '4821', limit: 800000, closingDay: 3, dueDay: 10, color: S.CARD_COLORS[1], accountId: 'conta-principal', archived: false, payments: {} },

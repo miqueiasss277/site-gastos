@@ -21,9 +21,35 @@
     return html`${list.map((m) => html`<label><input type="radio" name="method" value="${m}" ${m === sel ? 'checked' : ''}><span>${icon(V.icons.METHOD_ICONS[m])}${S.METHODS[m]}</span></label>`)}`;
   }
 
+  /** Categoria mais usada nos últimos lançamentos daquele tipo (padrão de um lançamento novo). */
+  function usualCategory(state, kind) {
+    const count = new Map();
+    let best = null; let max = 0;
+    const recent = state.transactions.filter((t) => t.type === kind).slice(-80);
+    for (const t of recent) {
+      const n = (count.get(t.categoryId) || 0) + 1;
+      count.set(t.categoryId, n);
+      if (n > max) { max = n; best = t.categoryId; }
+    }
+    return best;
+  }
+
+  /** Lançamento mais recente com a mesma descrição (sem diferenciar maiúsculas) e o mesmo tipo. */
+  function lastWithDescription(state, kind, description) {
+    const key = description.trim().toLocaleLowerCase('pt-BR');
+    if (!key) return null;
+    let found = null;
+    for (const t of state.transactions) {
+      if (t.type !== kind || t.description.toLocaleLowerCase('pt-BR') !== key) continue;
+      if (!found || t.date > found.date) found = t;
+    }
+    return found;
+  }
+
   function categoryRadios(state, kind, selected) {
     const list = state.categories.filter((c) => c.kind === kind);
-    const sel = list.some((c) => c.id === selected) ? selected : list[0] && list[0].id;
+    const want = selected || usualCategory(state, kind);
+    const sel = list.some((c) => c.id === want) ? want : list[0] && list[0].id;
     return html`${list.map((c) => html`<label><input type="radio" name="categoryId" value="${c.id}" ${c.id === sel ? 'checked' : ''}><span>${UI.catTile(c, 'sm')}${c.name}</span></label>`)}`;
   }
 
@@ -88,6 +114,7 @@
             <label for="tx-desc">Descrição</label>
             <input id="tx-desc" name="description" class="input" maxlength="120" required list="tx-desc-list" autocomplete="off" value="${v.description}" placeholder="Ex.: Supermercado, Salário, Farmácia">
             <datalist id="tx-desc-list">${recentDescriptions.map((d) => html`<option value="${d}"></option>`)}</datalist>
+            <p class="help" data-desc-hint aria-live="polite"></p>
           </div>
           <div class="field">
             <label for="tx-date">Data</label>
@@ -181,8 +208,8 @@
           if (credit && cardSel && D.isISO($('#tx-date').value)) {
             const card = state.cards.find((c) => c.id === cardSel.value);
             if (card) {
-              const ref = F.invoiceRefFor(card, $('#tx-date').value);
-              hint.textContent = 'Entra na fatura de ' + D.monthLabel(ref) + ' (vence em ' + D.formatBR(F.invoiceDates(card, ref).dueDate) + ').';
+              const dates = F.invoiceDates(card, F.invoiceRefFor(card, $('#tx-date').value));
+              hint.textContent = 'Entra na fatura de ' + D.monthLabel(dates.dueMonth) + ' (vence em ' + D.formatBR(dates.dueDate) + ').';
             }
           } else if (hint) hint.textContent = '';
           refreshInstallments();
@@ -223,9 +250,39 @@
           sumEl.textContent = done + '/' + items.length + ' concluídos' + (any ? ' · itens somam ' + M.format(sum) + (amount ? ' de ' + M.format(amount) : '') : '');
         };
 
+        // O que a pessoa escolheu à mão não é sobrescrito pelo preenchimento automático.
+        const touched = { categoryId: !!editing, method: !!editing, accountId: !!editing, subcategory: !!editing };
+        const autoFill = () => {
+          if (editing) return;
+          const prev = lastWithDescription(state, kind(), form.elements.description.value);
+          const hint = $('[data-desc-hint]');
+          if (!prev) { hint.textContent = ''; return; }
+          const filled = [];
+          const pick = (name, value) => {
+            const r = value ? form.querySelector('input[name="' + name + '"][value="' + CSS.escape(value) + '"]') : null;
+            if (r && !r.checked) { r.checked = true; return true; }
+            return !!r;
+          };
+          if (!touched.categoryId && pick('categoryId', prev.categoryId)) { filled.push('categoria'); refreshSubs(); }
+          // Subcategoria só acompanha quando a categoria é a mesma da última vez.
+          if (!touched.subcategory) form.elements.subcategory.value = catId() === prev.categoryId ? (prev.subcategory || '') : '';
+          if (!touched.method && pick('method', prev.method)) {
+            filled.push('forma de pagamento');
+            const cardSel = $('#tx-card');
+            const card = prev.cardId && state.cards.find((c) => c.id === prev.cardId && !c.archived);
+            if (cardSel && card) cardSel.value = card.id;
+          }
+          if (!touched.accountId && state.accounts.some((a) => a.id === prev.accountId && !a.archived)) form.elements.accountId.value = prev.accountId;
+          refreshPayment();
+          hint.textContent = filled.length ? 'Preenchido como na última vez (' + D.formatBR(prev.date) + '). Você pode mudar.' : '';
+        };
+
         form.addEventListener('change', (e) => {
           const t = e.target;
+          if (t.name in touched) touched[t.name] = true;
+          if (t.name === 'description') autoFill();
           if (t.name === 'type') {
+            touched.categoryId = false; touched.method = false;
             $('[data-cats]').innerHTML = V.dom.render(categoryRadios(state, kind(), null));
             $('[data-methods]').innerHTML = V.dom.render(methodRadios(kind(), method()));
             $('[data-amount-label]').textContent = kind() === 'income' ? 'Valor recebido' : 'Valor';
@@ -236,6 +293,8 @@
           if (t.classList.contains('cl-done')) refreshChecklistSum();
         });
         form.addEventListener('input', (e) => {
+          if (e.target.name === 'subcategory') touched.subcategory = true;
+          if (e.target.name === 'description' && (e.inputType === 'insertReplacementText' || !e.inputType) && recentDescriptions.includes(e.target.value)) autoFill();
           if (e.target.id === 'tx-amount' || e.target.name === 'count') { refreshInstallments(); refreshChecklistSum(); }
           if (e.target.classList.contains('cl-amount')) refreshChecklistSum();
         });

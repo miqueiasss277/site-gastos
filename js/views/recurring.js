@@ -297,11 +297,14 @@
             : html`<span>Nenhum crédito futuro dentro do período escolhido.</span>`);
         };
 
-        form.addEventListener('input', refresh);
-        form.addEventListener('change', (e) => {
-          if (e.target.name === 'retro') retroTouched = true;
+        // As caixas de seleção não redesenham o formulário (manteriam o foco perdido no teclado).
+        const onEdit = (e) => {
+          if (e.target.name === 'retro') { retroTouched = true; return; }
+          if (e.target.name === 'applyCurrent') return;
           refresh();
-        });
+        };
+        form.addEventListener('input', onEdit);
+        form.addEventListener('change', onEdit);
         V.dom.on(form, 'click', '[data-suggest]', (e, b) => {
           el.label.value = b.dataset.suggest;
           if (state.categories.some((c) => c.id === b.dataset.cat)) el.categoryId.value = b.dataset.cat;

@@ -13,9 +13,9 @@
   --on-accent: #ffffff;
   --accent-soft: rgba(37, 99, 235, 0.14);
   --accent-ring: rgba(37, 99, 235, 0.35);
-  --blob1: rgba(37, 99, 235, 0.32);
-  --blob2: rgba(124, 58, 237, 0.24);
-  --blob3: rgba(6, 182, 212, 0.22);
+  --blob1: rgba(124, 161, 243, 0.3);
+  --blob2: rgba(191, 141, 245, 0.2);
+  --blob3: rgba(37, 235, 199, 0.2);
 
   --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Roboto", "Helvetica Neue", Arial, sans-serif;
   --font-display: "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Roboto", "Helvetica Neue", Arial, sans-serif;

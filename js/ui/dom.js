@@ -128,7 +128,6 @@
       let result = null;
       openModal({
         title: o.title,
-        size: 'narrow',
         body: html`<p class="muted" style="font-size:15px">${o.message}</p>`,
         footer: html`<button type="button" class="btn left" data-close>Cancelar</button>
           ${o.options.map((opt, i) => html`<button type="button" class="btn ${opt.danger ? 'btn-danger' : i === o.options.length - 1 ? 'btn-primary' : ''}" data-value="${opt.value}">${opt.label}</button>`)}`,
