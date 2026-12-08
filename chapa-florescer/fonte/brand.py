@@ -5,7 +5,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.varLib import instancer
 
 import os
-FD=os.environ.get('FONTS_DIR', os.path.join(os.path.dirname(__file__), 'fonts'))+'/'
+FD=os.environ.get('FONTS_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tipografia'))+'/'
 RED='#7A0A12'; CREAM='#E9DAB0'; WINE='#3D0408'; POLLEN='#F2A23A'; ROSE='#F1C9C1'; INK='#1A0B0C'
 
 def pol(r,deg):
@@ -117,25 +117,25 @@ _fonts={}
 def font(key):
     if key in _fonts: return _fonts[key]
     m={
-     'fr900i':'fontsource-fraunces-5.3.1/package/files/fraunces-latin-900-italic.woff2',
-     'fr900':'fontsource-fraunces-5.3.1/package/files/fraunces-latin-900-normal.woff2',
-     'fr700':'fontsource-fraunces-5.3.1/package/files/fraunces-latin-700-normal.woff2',
-     'fr600':'fontsource-fraunces-5.3.1/package/files/fraunces-latin-600-normal.woff2',
-     'fr600i':'fontsource-fraunces-5.3.1/package/files/fraunces-latin-600-italic.woff2',
-     'fr400i':'fontsource-fraunces-5.3.1/package/files/fraunces-latin-400-italic.woff2',
-     'ar400':'fontsource-archivo-5.3.1/package/files/archivo-latin-400-normal.woff2',
-     'ar600':'fontsource-archivo-5.3.1/package/files/archivo-latin-600-normal.woff2',
-     'ar800':'fontsource-archivo-5.3.1/package/files/archivo-latin-800-normal.woff2',
+     'fr900i':'fraunces-latin-900-italic.ttf',
+     'fr900':'fraunces-latin-900-normal.ttf',
+     'fr700':'fraunces-latin-700-normal.ttf',
+     'fr600':'fraunces-latin-600-normal.ttf',
+     'fr600i':'fraunces-latin-600-italic.ttf',
+     'fr400i':'fraunces-latin-400-italic.ttf',
+     'ar400':'archivo-latin-400-normal.ttf',
+     'ar600':'archivo-latin-600-normal.ttf',
+     'ar800':'archivo-latin-800-normal.ttf',
     }
     if key in m:
         ft=TTFont(FD+m[key])
     elif key.startswith('arc'):  # condensed: arc<wght>
         w=int(key[3:])
-        ft=TTFont(FD+'fontsource-variable-archivo-5.3.1/package/files/archivo-latin-wdth-normal.woff2')
+        ft=TTFont(FD+'archivo-variavel-latin-wdth-wght.ttf')
         ft=instancer.instantiateVariableFont(ft,{'wght':w,'wdth':62})
     elif key.startswith('arw'):  # wide
         w=int(key[3:])
-        ft=TTFont(FD+'fontsource-variable-archivo-5.3.1/package/files/archivo-latin-wdth-normal.woff2')
+        ft=TTFont(FD+'archivo-variavel-latin-wdth-wght.ttf')
         ft=instancer.instantiateVariableFont(ft,{'wght':w,'wdth':125})
     _fonts[key]=ft; return ft
 

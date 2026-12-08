@@ -152,13 +152,13 @@ def badge(x,y,front,back_color):
     o+='<g clip-path="url(#%s)"><g transform="translate(%s %s)">%s</g></g>'%(cid,x,y,front)
     o+='<rect x="%s" y="%s" width="56" height="12" rx="6" fill="#d9d2c7" stroke="#0002"/>'%(x+W/2-28,y+18)
     return o
-def badge_front(bg,fg,acc,band,bandfg,role):
+def badge_front(bg,fg,acc,band,bandfg,role,name='NOME SOBRENOME'):
     o='<rect width="270" height="430" fill="%s"/>'%bg
     o+=symbol(135,140,150,fg,acc)
     o+=text_el('CHAPA','ar600',9,135,243,fg,'middle',4)+wordmark(135,272,34,fg)
     o+='<rect y="300" width="270" height="130" fill="%s"/>'%band
-    o+=text_el('NOME SOBRENOME','arc800',30,135,350,bandfg,'middle',1)
-    o+=text_el(role,'ar600',11,135,375,bandfg,'middle',3)
+    if name: o+=text_el(name,'arc800',30,135,350,bandfg,'middle',1)
+    if role: o+=text_el(role,'ar600',11,135,375,bandfg,'middle',3)
     o+=heads_row(135-25,402,6,3.4,10,acc if band!=POLLEN else RED)
     return o
 def lanyard(x0,x1,ytop,ybot,color,txtcolor):
@@ -238,7 +238,7 @@ P1+=text_el('ELEIÇÃO [DATA]','arc800',30,48,790,POLLEN,'start',1)
 P1+=text_el('VOTE CHAPA [Nº]','arc800',30,546,790,CREAM,'end',1)
 P1+='<rect width="594" height="840" filter="url(#%s)"/>'%grid1
 P2='<rect width="594" height="840" fill="%s"/>'%OFF
-P2+=lily(400,330,420,POLLEN,'#C8641E',rotate=12)
+P2+=lily(412,330,420,POLLEN,'#C8641E',rotate=12)  # a pétala da direita sai pela sangria, sem tangenciar o corte
 for i,t in enumerate(['Flo','res','cer.']):
     P2+=text_el(t,'fr900i',230,40,250+i*205,RED,'start',-4)
 P2+=lockup_h(40,730,70,RED,POLLEN)
