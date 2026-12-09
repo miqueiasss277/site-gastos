@@ -1,7 +1,7 @@
 # gerados por gerar.sh
 node_modules/
-geometria.json
-referencia.svg
+geometria_*.json
+referencia_*.svg
 tempos.json
 som.wav
 seg/

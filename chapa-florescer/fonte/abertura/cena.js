@@ -1,9 +1,18 @@
 // Abertura 2D da Chapa Florescer: descreve o quadro no instante t (segundos) como SVG.
 // semente cai -> a cor floresce -> o lírio abre -> seis pessoas formam a roda -> assinatura -> slogan.
-const G = require('./geometria.json');
+// FORMATO=16x9 (padrão, 1920x1080) ou FORMATO=9x16 (1080x1920, para Reels e Stories)
+const FORMATO = process.env.FORMATO || '16x9';
+const G = require(`./geometria_${FORMATO}.json`);
 const C = G.colors;
 const W = G.W, H = G.H;
 const DUR = 10.0;
+// câmera por formato: escala do lírio abrindo, escala da roda, altura da queda da semente,
+// tamanho e posição da roda fantasma no fundo
+const F = {
+  '16x9': { zoom: 3.4, big: 560 / 224, drop: 150, ghost: 1900, ghostY: 20 },
+  '9x16': { zoom: 4.2, big: 3.3, drop: 220, ghost: 1800, ghostY: 0 },
+}[FORMATO];
+const KS = G.symbol.w / 380;      // deslocamentos dos textos, proporcionais à assinatura
 
 // ---------------------------------------------------------------- utilidades
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -54,8 +63,8 @@ const DUST = (() => {
 })();
 
 // ---------------------------------------------------------------- símbolo
-const S_ZOOM = 3.4;               // lírio grande enquanto abre
-const S_BIG = 560 / 224;          // escala do símbolo quando a roda se forma
+const S_ZOOM = F.zoom;            // lírio grande enquanto abre
+const S_BIG = F.big;              // escala do símbolo quando a roda se forma
 const S_END = G.symbol.scale;     // escala final (assinatura)
 
 function symbolPose(t) {
@@ -92,7 +101,7 @@ function lily(t) {
   let seedY = 0, sx = 1, sy = 1;
   if (t < land) {
     const p = prog(t, T.dropStart, land - T.dropStart);
-    seedY = lerp(-150, 0, eInQuad(p));
+    seedY = lerp(-F.drop, 0, eInQuad(p));
   } else {
     const q = t - land; // amassa e volta
     const sq = Math.exp(-q * 9) * Math.cos(q * 26);
@@ -171,7 +180,7 @@ function chapa(t) {
   return G.chapa.map((g, i) => {
     const cx = g.x + g.adv / 2 - W / 2;
     const dx = cx * (1 - e) * 1.6;
-    const dy = (1 - e) * 10;
+    const dy = (1 - e) * 10 * KS;
     const op = clamp(x * 1.8 - i * 0.06);
     return `<path d="${g.d}" fill="${C.cream}" opacity="${n(op)}" transform="translate(${n(dx)} ${n(dy)})"/>`;
   }).join('');
@@ -188,7 +197,7 @@ function florescer(t) {
     o += `<path d="${g.d}" fill="${C.cream}" transform="translate(0 ${n(dy)})"/>`;
   });
   if (!o) return '';
-  return `<clipPath id="linha"><rect x="0" y="0" width="${W}" height="${n(base + 6)}"/></clipPath><g clip-path="url(#linha)">${o}</g>`;
+  return `<clipPath id="linha"><rect x="0" y="0" width="${W}" height="${n(base + 6 * KS)}"/></clipPath><g clip-path="url(#linha)">${o}</g>`;
 }
 
 function slogan(t) {
@@ -204,7 +213,7 @@ function slogan(t) {
     o += `<path d="${g.d}" fill="${isFl ? C.pollen : C.cream}" opacity="${n(clamp(x * 2.2))}" transform="translate(0 ${n(dy)})"/>`;
   });
   if (!o) return '';
-  return `<clipPath id="linha2"><rect x="0" y="${n(base - 80)}" width="${W}" height="${n(80 + 14)}"/></clipPath><g clip-path="url(#linha2)">${o}</g>`;
+  return `<clipPath id="linha2"><rect x="0" y="${n(base - 80 * KS)}" width="${W}" height="${n((80 + 14) * KS)}"/></clipPath><g clip-path="url(#linha2)">${o}</g>`;
 }
 
 // ---------------------------------------------------------------- fundo
@@ -239,10 +248,10 @@ function ghost(t) {
   const a = eInOutSine(prog(t, 4.9, 1.7));
   if (a <= 0) return '';
   const rot = (t - 4.9) * 2.4;
-  const s = 1900 / 224;
+  const s = F.ghost / 224;
   const fill = mix(C.red, C.cream, 0.045);
   const figs = G.figures.map(fg => `<path fill-rule="evenodd" d="${fg.body}${circleD(...fg.head)}"/>`).join('');
-  return `<g opacity="${n(a)}" fill="${fill}" transform="translate(${W / 2} ${n(H / 2 + 20)}) rotate(${n(rot)}) scale(${n(s)})">${figs}</g>`;
+  return `<g opacity="${n(a)}" fill="${fill}" transform="translate(${W / 2} ${n(H / 2 + F.ghostY)}) rotate(${n(rot)}) scale(${n(s)})">${figs}</g>`;
 }
 
 function dust(t) {
@@ -266,4 +275,4 @@ function scene(t, clean = false) {
   return s + '</svg>';
 }
 
-module.exports = { scene, DUR, W, H, T };
+module.exports = { scene, DUR, W, H, T, FORMATO };

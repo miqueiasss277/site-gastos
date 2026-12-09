@@ -1,4 +1,5 @@
-"""Exporta a geometria da logo em partes separadas (para animar) em geometria.json.
+"""Exporta a geometria da logo em partes separadas (para animar), um arquivo por formato:
+geometria_16x9.json (1920x1080) e geometria_9x16.json (1080x1920, Reels e Stories).
 
 Usa as mesmas funções de chapa-florescer/fonte/brand.py que geram a logo oficial,
 com o layout de lockup_v, para o quadro final ser idêntico à assinatura vertical.
@@ -11,19 +12,15 @@ import sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, '..'))
 import brand as B  # noqa: E402
+import mock  # noqa: E402
 from brand import f, P, pol  # noqa: E402
 
-W, H = 1920, 1080
-SW = 380                       # largura do símbolo no quadro final (px)
-
-# --- layout final: assinatura vertical + slogan, centrados ---
-SLOGAN_GAP = 98                # da linha de base de "Florescer" à linha de base do slogan
-SLOGAN_SIZE = 45
-total = SW * 1.38 + SLOGAN_GAP
-TOP = (H - total) / 2
-CX = W / 2
-SYM_CY = TOP + SW / 2
-SCALE = SW / 224               # unidades do símbolo -> px
+# W, H: quadro (px). SW: largura do símbolo no quadro final (px).
+# SUBIR: quanto o bloco (assinatura + slogan) fica acima do centro, longe da legenda e dos botões do Instagram.
+FORMATOS = {
+    '16x9': dict(W=1920, H=1080, SW=380, SUBIR=0),
+    '9x16': dict(W=1080, H=1920, SW=520, SUBIR=70),
+}
 
 
 def qlen(p0, c, p1, n=200):
@@ -97,33 +94,47 @@ def glyphs(txt, key, size, x, y, anchor='start', track=0):
     return out
 
 
-chapa = glyphs('CHAPA', 'ar600', SW * 0.068, CX, TOP + SW * 1.10, 'middle', SW * 0.032)
-florescer = glyphs('Florescer', 'fr900i', SW * 1.38 * 0 + SW * 0.27, CX, TOP + SW * 1.38, 'middle', 0)
+def exportar(nome, W, H, SW, SUBIR):
+    k = SW / 380                       # o slogan cresce junto com a assinatura
+    SLOGAN_GAP = 98 * k                # da linha de base de "Florescer" à linha de base do slogan
+    SLOGAN_SIZE = 45 * k
+    total = SW * 1.38 + SLOGAN_GAP
+    TOP = (H - total) / 2 - SUBIR
+    CX = W / 2
+    SYM_CY = TOP + SW / 2
+    SCALE = SW / 224                   # unidades do símbolo -> px
 
-# slogan no padrão do adesivo da marca: JUNTOS A GENTE (Archivo condensada) + floresce. (Fraunces itálica, pólen)
-s1, s2 = 'JUNTOS A GENTE', 'floresce.'
-k1, k2 = 'arc800', 'fr900i'
-tr1 = 2.0
-w1 = B.text_width(s1, k1, SLOGAN_SIZE, tr1)
-w2 = B.text_width(s2, k2, SLOGAN_SIZE * 1.05)
-gap = SLOGAN_SIZE * 0.32
-x0 = CX - (w1 + gap + w2) / 2
-sy = TOP + SW * 1.38 + SLOGAN_GAP
-slogan = ([dict(g, color='cream') for g in glyphs(s1, k1, SLOGAN_SIZE, x0, sy, 'start', tr1)] +
-          [dict(g, color='pollen') for g in glyphs(s2, k2, SLOGAN_SIZE * 1.05, x0 + w1 + gap, sy, 'start', 0)])
+    chapa = glyphs('CHAPA', 'ar600', SW * 0.068, CX, TOP + SW * 1.10, 'middle', SW * 0.032)
+    florescer = glyphs('Florescer', 'fr900i', SW * 1.38 * 0 + SW * 0.27, CX, TOP + SW * 1.38, 'middle', 0)
 
-geo = {
-    'W': W, 'H': H, 'symbol': {'cx': CX, 'cy': SYM_CY, 'scale': SCALE, 'w': SW},
-    'colors': {'red': B.RED, 'wine': B.WINE, 'cream': B.CREAM, 'pollen': B.POLLEN, 'rose': B.ROSE},
-    'tepals': tepals, 'stamens': stamens, 'center': center, 'figures': figures,
-    'chapa': chapa, 'florescer': florescer, 'slogan': slogan,
-    'slogan_line': {'x0': x0, 'x1': x0 + w1 + gap + w2, 'base': sy},
-}
-json.dump(geo, open(os.path.join(AQUI, 'geometria.json'), 'w'))
+    # slogan no padrão do adesivo da marca: JUNTOS A GENTE (Archivo condensada) + floresce. (Fraunces itálica, pólen)
+    s1, s2 = 'JUNTOS A GENTE', 'floresce.'
+    k1, k2 = 'arc800', 'fr900i'
+    tr1 = 2.0 * k
+    w1 = B.text_width(s1, k1, SLOGAN_SIZE, tr1)
+    w2 = B.text_width(s2, k2, SLOGAN_SIZE * 1.05)
+    gap = SLOGAN_SIZE * 0.32
+    x0 = CX - (w1 + gap + w2) / 2
+    sy = TOP + SW * 1.38 + SLOGAN_GAP
+    slogan = ([dict(g, color='cream') for g in glyphs(s1, k1, SLOGAN_SIZE, x0, sy, 'start', tr1)] +
+              [dict(g, color='pollen') for g in glyphs(s2, k2, SLOGAN_SIZE * 1.05, x0 + w1 + gap, sy, 'start', 0)])
 
-# referência: a assinatura oficial no mesmo layout, para conferir o quadro final
-import mock  # noqa: E402
-ref = '<rect width="%d" height="%d" fill="%s"/>' % (W, H, B.RED) + mock.lockup_v(CX, TOP, SW, B.CREAM, B.POLLEN)
-open(os.path.join(AQUI, 'referencia.svg'), 'w').write(B.svg(W, H, ref))
-print('ok', len(tepals), len(stamens), len(figures), len(chapa), len(florescer), len(slogan), 'top', round(TOP, 1),
-      'sym_cy', round(SYM_CY, 1), 'slogan base', round(sy, 1))
+    geo = {
+        'W': W, 'H': H, 'symbol': {'cx': CX, 'cy': SYM_CY, 'scale': SCALE, 'w': SW},
+        'colors': {'red': B.RED, 'wine': B.WINE, 'cream': B.CREAM, 'pollen': B.POLLEN, 'rose': B.ROSE},
+        'tepals': tepals, 'stamens': stamens, 'center': center, 'figures': figures,
+        'chapa': chapa, 'florescer': florescer, 'slogan': slogan,
+        'slogan_line': {'x0': x0, 'x1': x0 + w1 + gap + w2, 'base': sy},
+    }
+    json.dump(geo, open(os.path.join(AQUI, 'geometria_%s.json' % nome), 'w'))
+
+    # referência: a assinatura oficial no mesmo layout, para conferir o quadro final
+    ref = '<rect width="%d" height="%d" fill="%s"/>' % (W, H, B.RED) + mock.lockup_v(CX, TOP, SW, B.CREAM, B.POLLEN)
+    open(os.path.join(AQUI, 'referencia_%s.svg' % nome), 'w').write(B.svg(W, H, ref))
+    print(nome, 'ok', len(tepals), len(stamens), len(figures), len(chapa), len(florescer), len(slogan),
+          'top', round(TOP, 1), 'sym_cy', round(SYM_CY, 1), 'slogan base', round(sy, 1),
+          'slogan x', round(x0, 1), '-', round(x0 + w1 + gap + w2, 1))
+
+
+for nome, fm in FORMATOS.items():
+    exportar(nome, **fm)

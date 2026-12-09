@@ -6,7 +6,7 @@ Identidade visual da chapa **Florescer**, do grêmio estudantil: símbolo refina
 
 - Cópia em PDF, para apresentar sem internet ou mandar por mensagem: `apresentacao/apresentacao-chapa-florescer.pdf`
 - Roteiro de fala, slide a slide: `apresentacao/roteiro-de-fala.md`
-- Abertura animada (10 s, com som): `abertura/abertura-chapa-florescer_1080p.mp4`
+- Abertura animada (10 s, com som): `abertura/abertura-chapa-florescer_1080p.mp4`, e a versão vertical para Reels e Stories: `abertura/abertura-chapa-florescer_vertical.mp4`
 
 ## Levar a apresentação para o Canva
 
@@ -22,7 +22,7 @@ Identidade visual da chapa **Florescer**, do grêmio estudantil: símbolo refina
 | `artes/` | Artes-finais em **tamanho real (mm)**, uma pasta por peça, e `grafismos/` com fundos digitais | Mandar para a gráfica ou estamparia |
 | `tipografia/` | Fraunces e Archivo em TTF, com as licenças (OFL, uso livre) | Instalar no computador ou enviar ao Canva |
 | `apresentacao/` | PDF da apresentação, roteiro de fala, mockups das peças e a logo original | **Só para aprovação e divulgação: não é arquivo de impressão** |
-| `abertura/` | Vinheta de abertura em animação 2D (MP4) e o storyboard dela | Começo da apresentação, telão de evento, redes sociais |
+| `abertura/` | Vinheta de abertura em animação 2D, horizontal e vertical (MP4), e o storyboard dela | Começo da apresentação, telão de evento, Reels e Stories |
 | `fonte/` | Scripts que geram `logo/`, `artes/` e, em `fonte/abertura/`, a vinheta | Para editar e gerar tudo de novo |
 
 ## Abertura animada
@@ -31,9 +31,12 @@ Identidade visual da chapa **Florescer**, do grêmio estudantil: símbolo refina
 
 Vinheta de 10 segundos que conta o conceito da marca em seis tempos: uma semente de pólen cai e o vermelho floresce na tela; o lírio se abre; as seis pessoas chegam, uma a uma, e fecham a roda; o símbolo sobe, o nome aparece e o slogan fecha: **juntos a gente floresce.** O último quadro é a assinatura vertical oficial, sem nenhuma alteração.
 
-- **Arquivo:** `abertura/abertura-chapa-florescer_1080p.mp4`. Formato 16:9, 1920 × 1080, 30 quadros por segundo, H.264 com cores BT.709, cerca de 22 MB.
+- **Arquivos:** os dois têm 30 quadros por segundo, vídeo H.264 com cores BT.709 e o mesmo som.
+  - `abertura/abertura-chapa-florescer_1080p.mp4`: 16:9, 1920 × 1080, para apresentação e telão.
+  - `abertura/abertura-chapa-florescer_vertical.mp4`: 9:16, 1080 × 1920, para Reels e Stories. O roteiro é o mesmo, com a câmera e a composição refeitas para a tela do celular.
 - **Som:** trilha sintetizada em ré maior e sincronizada com a imagem. A semente cai como uma gota, cada pessoa que chega toca uma nota que sobe a escala, a roda fecha com um acorde e o slogan termina num acorde de sinos. Volume em −15 LUFS, pico em −1,5 dBFS: dá para tocar em caixa de som ou telão sem distorcer.
 - **No Canva:** envie o MP4 em **Uploads** e arraste para o primeiro slide, ocupando a página inteira. Se quiser a vinheta sem som, baixe o volume do vídeo no próprio Canva.
+- **No Instagram:** na versão vertical, a marca fica no meio da tela, longe da barra do topo, da legenda e dos botões, e cabe no recorte da grade do perfil. Ao postar o Reels, escolha como capa um quadro do final, com a assinatura completa. Para o Instagram não comprimir demais, ative o envio na qualidade mais alta nas configurações de qualidade de mídia do aplicativo.
 - **Final:** a partir de 7,7 s, a assinatura completa fica na tela até o fim, só com o fundo girando devagar. Dá tempo de começar a fala sobre ela ou de emendar com o slide seguinte.
 
 ## Como as artes-finais foram preparadas
@@ -129,7 +132,8 @@ A abertura animada tem um script próprio. Ele precisa de Python 3 com `numpy` e
 
 ```bash
 pip install numpy scipy
-bash fonte/abertura/gerar.sh
+bash fonte/abertura/gerar.sh          # os dois formatos
+bash fonte/abertura/gerar.sh 9x16     # só a vertical (ou 16x9, só a horizontal)
 ```
 
-Ele separa a logo em partes com a geometria oficial (`geometria.py`), desenha cada quadro em SVG (`cena.js`, onde ficam os tempos e as curvas da animação), rasteriza os quadros com desfoque de movimento (`render.js`), sintetiza o som nos mesmos tempos (`som.py`) e grava o MP4 em `abertura/`. Leva alguns minutos.
+Ele separa a logo em partes com a geometria oficial, uma vez para cada formato (`geometria.py`, onde ficam o tamanho e a posição da assinatura em cada um). Depois desenha cada quadro em SVG (`cena.js`, com os tempos, as curvas e a câmera de cada formato), rasteriza os quadros com desfoque de movimento (`render.js`), sintetiza o som nos mesmos tempos (`som.py`) e grava os MP4 em `abertura/`. Leva alguns minutos por formato.
