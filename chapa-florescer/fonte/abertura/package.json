@@ -1,0 +1,11 @@
+{
+  "name": "abertura-chapa-florescer",
+  "private": true,
+  "description": "Abertura animada 2D da Chapa Florescer: desenha cada quadro em SVG e rasteriza com resvg",
+  "scripts": {
+    "gerar": "bash gerar.sh"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
