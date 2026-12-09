@@ -7,6 +7,7 @@ Identidade visual da chapa **Florescer**, do grêmio estudantil: símbolo refina
 - Cópia em PDF, para apresentar sem internet ou mandar por mensagem: `apresentacao/apresentacao-chapa-florescer.pdf`
 - Roteiro de fala, slide a slide: `apresentacao/roteiro-de-fala.md`
 - Abertura animada (10 s, com som): `abertura/abertura-chapa-florescer_1080p.mp4`, e a versão vertical para Reels e Stories: `abertura/abertura-chapa-florescer_vertical.mp4`
+- Filme 3D da Camisa Raiz (17,5 s, com som): `camisa-3d/camisa-raiz-3d_1080p.mp4`
 
 ## Levar a apresentação para o Canva
 
@@ -23,7 +24,8 @@ Identidade visual da chapa **Florescer**, do grêmio estudantil: símbolo refina
 | `tipografia/` | Fraunces e Archivo em TTF, com as licenças (OFL, uso livre) | Instalar no computador ou enviar ao Canva |
 | `apresentacao/` | PDF da apresentação, roteiro de fala, mockups das peças e a logo original | **Só para aprovação e divulgação: não é arquivo de impressão** |
 | `abertura/` | Vinheta de abertura em animação 2D, horizontal e vertical (MP4), e o storyboard dela | Começo da apresentação, telão de evento, Reels e Stories |
-| `fonte/` | Scripts que geram `logo/`, `artes/` e, em `fonte/abertura/`, a vinheta | Para editar e gerar tudo de novo |
+| `camisa-3d/` | Filme 3D da Camisa Raiz (MP4), a capa e os quadros-chave dele | Apresentação, telão e divulgação. **É simulação: para produzir, use `artes/camisas/`** |
+| `fonte/` | Scripts que geram `logo/`, `artes/` e, em `fonte/abertura/` e `fonte/camisa3d/`, os dois vídeos | Para editar e gerar tudo de novo |
 
 ## Abertura animada
 
@@ -38,6 +40,25 @@ Vinheta de 10 segundos que conta o conceito da marca em seis tempos: uma semente
 - **No Canva:** envie o MP4 em **Uploads** e arraste para o primeiro slide, ocupando a página inteira. Se quiser a vinheta sem som, baixe o volume do vídeo no próprio Canva.
 - **No Instagram:** na versão vertical, a marca fica no meio da tela, longe da barra do topo, da legenda e dos botões, e cabe no recorte da grade do perfil. Ao postar o Reels, escolha como capa um quadro do final, com a assinatura completa. Para o Instagram não comprimir demais, ative o envio na qualidade mais alta nas configurações de qualidade de mídia do aplicativo.
 - **Final:** a partir de 7,7 s, a assinatura completa fica na tela até o fim, só com o fundo girando devagar. Dá tempo de começar a fala sobre ela ou de emendar com o slide seguinte.
+
+## Filme 3D da Camisa Raiz
+
+![Quadros-chave do filme da camisa](camisa-3d/quadros-chave.jpg)
+
+Filme de produto de 17,5 segundos que apresenta a camisa oficial em cinco planos, cada um mostrando uma aplicação:
+
+1. **Peito (0 a 2,5 s):** a luz acende rasante e a câmera abre do miolo da flor até o símbolo inteiro, com a malha e o relevo da tinta à vista.
+2. **Manga (2,5 a 5 s):** a câmera contorna a manga lendo GRÊMIO ESTUDANTIL, com o pesponto da barra logo abaixo.
+3. **Costas (5 a 7,5 s):** aproximação da assinatura grande.
+4. **Giro (7,5 a 12,5 s):** a camisa inteira gira das costas para a frente, passando pela manga.
+5. **Assinatura (12,5 a 17,5 s):** a camisa vai para o terço direito e o título entra à esquerda: *Camisa Raiz*, "a camisa oficial da" e a assinatura horizontal da chapa, sem alteração.
+
+- **Arquivo:** `camisa-3d/camisa-raiz-3d_1080p.mp4`, 16:9, 1920 × 1080, 24 quadros por segundo, H.264 com cores BT.709.
+- **Capa:** `camisa-3d/capa.jpg`, o quadro final com o título, em 1920 × 1080. Serve de miniatura no YouTube e no WhatsApp e de capa do post.
+- **Fidelidade:** o vermelho do tecido foi calibrado para sair #7A0A12 nas áreas iluminadas, a tinta é o creme #E9DAB0 e as três estampas estão nas medidas das artes-finais: peito com 90 mm, manga com 90 × 8 mm e costas com 260 mm. A camisa tem malha de meia, gola em ribana, pesponto duplo na barra e nas mangas e costuras de ombro e cava. A parede creme de estúdio faz o vermelho escuro aparecer como ele é.
+- **Som:** a mesma identidade sonora da abertura (ré maior, marimba, sinos e piano), a 96 batidas por minuto: todo corte cai no tempo forte, e o título entra junto com o motivo da marca. Volume em −15 LUFS.
+- **Final:** a partir de 15 s, o título completo fica parado até o fim. Dá tempo de emendar com a fala sobre a camisa.
+- **É uma simulação** para aprovação e divulgação. Para produzir a camisa, use as artes-finais de `artes/camisas/`.
 
 ## Como as artes-finais foram preparadas
 
@@ -137,3 +158,13 @@ bash fonte/abertura/gerar.sh 9x16     # só a vertical (ou 16x9, só a horizonta
 ```
 
 Ele separa a logo em partes com a geometria oficial, uma vez para cada formato (`geometria.py`, onde ficam o tamanho e a posição da assinatura em cada um). Depois desenha cada quadro em SVG (`cena.js`, com os tempos, as curvas e a câmera de cada formato), rasteriza os quadros com desfoque de movimento (`render.js`), sintetiza o som nos mesmos tempos (`som.py`) e grava os MP4 em `abertura/`. Leva alguns minutos por formato.
+
+O filme 3D da camisa é feito no Blender (Cycles), comandado por Python. Ele precisa do módulo `bpy` (Python 3.13), de Python 3 com `numpy`, `scipy` e `Pillow`, de Node 18 ou mais novo e de `ffmpeg`:
+
+```bash
+python3.13 -m venv .venv-blender && .venv-blender/bin/pip install bpy==5.3.1
+pip install numpy scipy pillow
+PY=.venv-blender/bin/python bash fonte/camisa3d/gerar.sh
+```
+
+Ele transforma as artes-finais da camisa em texturas (`rasteriza.js`) e parte da camisa já simulada como tecido (`camisa_simulada.blend`, feita por `modelo.py`: um manequim invisível, a camisa no formato vestido e a simulação com gravidade e colisão; `SIMULAR=1` refaz). Depois monta a cena (`cena3d.py`: acabamento, materiais, estúdio, câmeras e animação), renderiza os 420 quadros (`render_filme.py`), desenha o título (`titulo.js`), sintetiza a trilha (`som.py`) e junta tudo no MP4 (`montar.py`). O render leva umas 2,5 h num processador de 4 núcleos. Se for interrompido, rodar de novo continua de onde parou.

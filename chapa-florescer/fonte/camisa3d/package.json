@@ -1,0 +1,11 @@
+{
+  "name": "camisa-raiz-3d",
+  "private": true,
+  "description": "Filme 3D da Camisa Raiz: estampas e título rasterizados com resvg (o 3D é Blender/Cycles via Python)",
+  "scripts": {
+    "gerar": "bash gerar.sh"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
