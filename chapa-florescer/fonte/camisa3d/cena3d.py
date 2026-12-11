@@ -1,6 +1,7 @@
 """Filme 3D da camisa Raiz: acabamento, materiais, estúdio, câmeras e animação.
 
 uso: python cena3d.py <modelo.blend> <saida.blend>
+Também serve de módulo: campanha3d.py e vento.py reaproveitam o acabamento, os materiais e o estúdio.
 A camisa (modelo.py) chega simulada, com a posição de repouso de cada vértice no atributo
 'repouso'. Estampas, malha e pespontos são projetados no repouso, então acompanham as dobras.
 
@@ -21,7 +22,6 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
-MOD, SAIDA = sys.argv[1], sys.argv[2]
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(AQUI, 'tex')
 FPS = 24
@@ -32,6 +32,9 @@ NP = len(CORTES) - 1
 LUZ = 0.27        # escala das luzes, calibrada para o tecido iluminado sair no vermelho #7A0A12
 ARO = 0.35        # escala das luzes de contorno
 PAREDE = 60       # W da luz que faz o halo na parede creme
+INTERP_PLANA = 'Cubic'    # interpolação das estampas (a campanha em 4K usa texturas maiores e 'Linear')
+PESPONTO_MEIA = 0.0008    # meia largura do fio do pesponto (m) e borda suave
+PESPONTO_BORDA = 0.0003
 
 # mesmas medidas de modelo.py
 ANG_BRACO = math.radians(45)
@@ -104,7 +107,9 @@ def lacos_de_borda(bm):
     return lacos
 
 
-def acabamento(ob):
+def acabamento(ob, inicio_gola=None):
+    """suaviza, cria a gola, subdivide e dá espessura. Devolve o índice do vértice onde a costura
+    da ribana começa; passando esse índice de volta, outra pose da mesma malha sai com a mesma topologia."""
     me = ob.data
     bm = bmesh.new()
     bm.from_mesh(me)
@@ -124,7 +129,11 @@ def acabamento(ob):
     # gola em ribana: faixa de 1,8 cm continuando o tecido a partir da borda do decote
     lacos = lacos_de_borda(bm)
     gola = max(lacos, key=lambda L: sum(v.co.z for v in L) / len(L))
-    k0 = max(range(len(gola)), key=lambda i: gola[i].co.y)   # a costura da ribana fica no meio das costas
+    if inicio_gola is None:
+        k0 = max(range(len(gola)), key=lambda i: gola[i].co.y)   # a costura da ribana fica no meio das costas
+    else:
+        k0 = next(i for i, v in enumerate(gola) if v.index == inicio_gola)
+    inicio = gola[k0].index
     gola = gola[k0:] + gola[:k0]
     n = len(gola)
     uv = bm.loops.layers.uv.new('gola')
@@ -168,6 +177,7 @@ def acabamento(ob):
     so.use_even_offset = True
     so.use_quality_normals = True
     so.use_rim = True
+    return inicio
 
 
 
@@ -275,7 +285,7 @@ class Nos:
         if not cor:
             img.colorspace_settings.name = 'Non-Color'
         n = self.no('ShaderNodeTexImage', image=img, extension=extensao,
-                    interpolation='Linear' if projecao == 'BOX' else 'Cubic', projection=projecao)
+                    interpolation='Linear' if projecao == 'BOX' else INTERP_PLANA, projection=projecao)
         if projecao == 'BOX':
             n.projection_blend = 0.3
         self.liga(vetor, n.inputs['Vector'])
@@ -295,7 +305,7 @@ def pesponto(N, ao_longo, distancia, linhas, passo=0.0028):
     traco = N.m('LESS_THAN', N.m('FRACT', N.m('DIVIDE', ao_longo, passo)), 0.62)
     alt = None
     for d0 in linhas:
-        f = N.faixa(distancia, d0 - 0.0008, d0 + 0.0008, 0.0003)
+        f = N.faixa(distancia, d0 - PESPONTO_MEIA, d0 + PESPONTO_MEIA, PESPONTO_BORDA)
         alt = f if alt is None else N.m('MAXIMUM', alt, f)
     return N.m('MULTIPLY', alt, traco)
 
@@ -676,7 +686,7 @@ def chave(ob, *props):
         ob.keyframe_insert(p)
 
 
-def main():
+def main(MOD, SAIDA):
     bpy.ops.wm.open_mainfile(filepath=MOD)
     bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
     sc = bpy.context.scene
@@ -900,4 +910,5 @@ def main():
           'costas', tuple(round(c, 3) for c in costas_p), tuple(round(c, 2) for c in costas_n))
 
 
-main()
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])
